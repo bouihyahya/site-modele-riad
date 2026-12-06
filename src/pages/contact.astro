@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import config from '../../client.config.json';
+const { contact, site } = config;
+---
+<Base titre="Contact et accès">
+  <section class="wrap">
+    <h1>Contact et accès</h1>
+    <p>{contact.adresse}, {contact.codePostal} {site.ville}, Maroc</p>
+    <p>Téléphone : <a href={`tel:${contact.telephone.replace(/\s/g, '')}`}>{contact.telephone}</a></p>
+    <p>WhatsApp : <a href={`https://wa.me/${contact.whatsapp}`}>écrire sur WhatsApp</a></p>
+    <p>Email : <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+    <a class="btn" href={contact.googleMapsUrl} rel="noopener">Voir sur Google Maps</a>
+  </section>
+</Base>

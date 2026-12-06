@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import config from '../../client.config.json';
+const { legal, contact, site } = config;
+---
+<Base titre="Mentions légales">
+  <section class="wrap">
+    <h1>Mentions légales</h1>
+    <p><strong>Éditeur du site :</strong> {legal.raisonSociale}, {contact.adresse}, {contact.codePostal} {site.ville}, Maroc. ICE : {legal.ice}.</p>
+    <p><strong>Responsable de la publication :</strong> {legal.responsable}.</p>
+    <p><strong>Contact :</strong> {contact.email}, {contact.telephone}.</p>
+    <p><strong>Hébergement :</strong> {legal.hebergeur}.</p>
+    <p>Les textes et photos de ce site appartiennent à {legal.raisonSociale}. Toute reproduction sans accord est interdite.</p>
+  </section>
+</Base>

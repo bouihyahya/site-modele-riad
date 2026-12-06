@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import config from '../../client.config.json';
+const { legal, contact } = config;
+---
+<Base titre="Politique de confidentialité">
+  <section class="wrap">
+    <h1>Politique de confidentialité</h1>
+    <p>Conformément à la loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel, {legal.raisonSociale} vous informe de l'usage de vos données.</p>
+    <h2>Données collectées</h2>
+    <p>Via le formulaire de réservation : nom, téléphone, email, dates de séjour, nombre de personnes et message.</p>
+    <h2>Finalité</h2>
+    <p>Ces données servent uniquement à traiter votre demande de réservation et à vous contacter à ce sujet. Elles ne sont ni vendues ni utilisées à des fins publicitaires.</p>
+    <h2>Conservation et hébergement</h2>
+    <p>Les données sont conservées 3 ans au maximum après votre séjour. Elles sont hébergées par Google (Firebase), y compris hors du Maroc.</p>
+    <h2>Vos droits</h2>
+    <p>Vous pouvez accéder à vos données, les rectifier ou vous opposer à leur traitement en écrivant à <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+    <p>Ce traitement a fait l'objet d'une déclaration auprès de la CNDP : {legal.declarationCNDP}.</p>
+    <h2>Cookies</h2>
+    <p>Le site utilise uniquement des cookies nécessaires à son fonctionnement. Les statistiques de visite ne sont activées qu'avec votre accord.</p>
+  </section>
+</Base>

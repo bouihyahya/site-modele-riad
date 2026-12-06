@@ -1,0 +1,74 @@
+---
+import { lien } from '../lien';
+import Base from '../layouts/Base.astro';
+import config from '../../client.config.json';
+const { chambres, contact, firebase, reservation } = config;
+---
+<Base titre="Réserver" description={`Demande de réservation au ${config.site.nom}, ${config.site.ville}. Réponse rapide par WhatsApp ou email.`}>
+  <section class="wrap" style="max-width:640px">
+    <h1>Demande de réservation</h1>
+    <p>{reservation.acompte}</p>
+    <form id="resa" data-firebase={JSON.stringify(firebase)} data-whatsapp={contact.whatsapp}>
+      <label for="chambre">Chambre</label>
+      <select id="chambre" name="chambre" required>
+        {chambres.map((c) => <option value={c.id}>{c.nom} ({c.prixNuit} {config.devise} / nuit)</option>)}
+      </select>
+      <label for="arrivee">Arrivée</label>
+      <input id="arrivee" name="arrivee" type="date" required />
+      <label for="depart">Départ</label>
+      <input id="depart" name="depart" type="date" required />
+      <label for="personnes">Nombre de personnes</label>
+      <input id="personnes" name="personnes" type="number" min="1" max="10" value="2" required />
+      <label for="nom">Nom complet</label>
+      <input id="nom" name="nom" required autocomplete="name" />
+      <label for="telephone">Téléphone (WhatsApp)</label>
+      <input id="telephone" name="telephone" type="tel" required autocomplete="tel" />
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" />
+      <label for="message">Message (facultatif)</label>
+      <textarea id="message" name="message" rows="3"></textarea>
+      <label style="font-weight:normal;display:flex;gap:8px;align-items:flex-start">
+        <input type="checkbox" name="consentement" required style="width:auto;margin-top:6px" />
+        <span>J'accepte que mes données soient utilisées uniquement pour traiter ma réservation, conformément à la <a href={lien("/confidentialite/")}>politique de confidentialité</a> (loi 09-08).</span>
+      </label>
+      <p><button class="btn" type="submit">Envoyer la demande</button></p>
+      <p id="resultat" role="status"></p>
+    </form>
+  </section>
+</Base>
+
+<script is:inline type="module">
+  const form = document.getElementById('resa');
+  const out = document.getElementById('resultat');
+  const fb = JSON.parse(form.dataset.firebase);
+  const params = new URLSearchParams(location.search);
+  if (params.get('chambre')) form.chambre.value = params.get('chambre');
+  form.arrivee.min = new Date().toISOString().slice(0, 10);
+  form.arrivee.addEventListener('change', () => { form.depart.min = form.arrivee.value; });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (form.depart.value <= form.arrivee.value) { out.textContent = 'La date de départ doit être après la date d\'arrivée.'; return; }
+    const d = Object.fromEntries(new FormData(form));
+    delete d.consentement;
+    const chambreNom = form.chambre.selectedOptions[0].text;
+
+    // Avec Firebase : la demande est enregistrée et apparaît dans le tableau de bord (et la Google Sheet).
+    if (fb.projectId) {
+      try {
+        const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js');
+        const { getFirestore, collection, addDoc, serverTimestamp } = await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js');
+        const db = getFirestore(initializeApp(fb));
+        await addDoc(collection(db, 'reservations'), { ...d, personnes: Number(d.personnes), statut: 'nouvelle', creeLe: serverTimestamp() });
+        form.reset();
+        out.textContent = 'Merci ! Votre demande est bien reçue. Nous vous répondons rapidement par WhatsApp ou email.';
+        return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    // Sans Firebase (ou en cas d'erreur) : on ouvre WhatsApp avec la demande déjà écrite.
+    const texte = `Bonjour, je souhaite réserver : ${chambreNom}, du ${d.arrivee} au ${d.depart}, ${d.personnes} personne(s). Nom : ${d.nom}. ${d.message || ''}`;
+    location.href = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(texte)}`;
+  });
+</script>

@@ -1,0 +1,111 @@
+---
+import { lien } from '../lien';
+import config from '../../client.config.json';
+import CookieBanner from '../components/CookieBanner.astro';
+
+interface Props { titre: string; description?: string; image?: string }
+const { titre, description = config.site.description, image = config.accueil.image } = Astro.props;
+const { site, couleurs, contact } = config;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(lien(image), Astro.site).href;
+const pageTitle = Astro.url.pathname === lien('/') ? `${site.nom} | ${site.slogan}` : `${titre} | ${site.nom}, ${site.ville}`;
+
+// Données structurées : Google comprend que c'est un hébergement, avec adresse et prix.
+const prix = config.chambres.map((c) => c.prixNuit);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BedAndBreakfast',
+  name: site.nom,
+  description: site.description,
+  url: new URL(lien('/'), Astro.site).href,
+  image: imageUrl,
+  telephone: contact.telephone,
+  email: contact.email,
+  priceRange: `${Math.min(...prix)} - ${Math.max(...prix)} ${config.devise}`,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: contact.adresse,
+    addressLocality: site.ville,
+    postalCode: contact.codePostal,
+    addressCountry: 'MA',
+  },
+  aggregateRating: config.avis.length
+    ? { '@type': 'AggregateRating', ratingValue: (config.avis.reduce((s, a) => s + a.note, 0) / config.avis.length).toFixed(1), reviewCount: config.avis.length }
+    : undefined,
+};
+const liens = [
+  ['/', 'Accueil'],
+  ['/chambres/', 'Chambres'],
+  ['/galerie/', 'Galerie'],
+  ['/reservation/', 'Réserver'],
+  ['/contact/', 'Contact'],
+];
+---
+<!doctype html>
+<html lang={site.langue} style={`--p:${couleurs.principale};--s:${couleurs.secondaire};--t:${couleurs.texte};--f:${couleurs.fond}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content="fr_MA" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <style is:global>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: system-ui, sans-serif; color: var(--t); background: var(--f); line-height: 1.6; }
+      h1, h2, h3 { font-family: Georgia, serif; line-height: 1.2; }
+      a { color: var(--p); }
+      img { max-width: 100%; display: block; }
+      .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+      header { background: #fff; border-bottom: 1px solid var(--s); position: sticky; top: 0; z-index: 10; }
+      header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 12px; }
+      .logo { font-family: Georgia, serif; font-size: 1.4rem; font-weight: bold; text-decoration: none; }
+      nav a { margin-left: 16px; text-decoration: none; color: var(--t); }
+      nav a[aria-current] { color: var(--p); font-weight: 600; }
+      .btn { display: inline-block; background: var(--p); color: #fff; padding: 12px 22px; border-radius: 6px; text-decoration: none; border: 0; font: inherit; cursor: pointer; }
+      .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+      .carte { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px #0001; }
+      .carte .corps { padding: 18px; }
+      section { padding: 48px 0; }
+      footer { background: var(--t); color: #fff; padding: 32px 0; margin-top: 48px; }
+      footer a { color: var(--s); }
+      .wa { position: fixed; right: 18px; bottom: 18px; background: #25d366; color: #fff; border-radius: 50px; padding: 12px 18px; text-decoration: none; font-weight: 600; box-shadow: 0 2px 10px #0003; }
+      label { display: block; margin-top: 12px; font-weight: 600; }
+      input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+      @media (max-width: 700px) { nav a { margin: 0 12px 0 0; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="logo" href={lien("/")}>{site.nom}</a>
+        <nav>
+          {liens.map(([href, label]) => <a href={lien(href)} aria-current={Astro.url.pathname === lien(href) ? 'page' : undefined}>{label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <div class="wrap grille">
+        <div>
+          <strong>{site.nom}</strong><br />
+          {contact.adresse}, {contact.codePostal} {site.ville}<br />
+          <a href={`tel:${contact.telephone.replace(/\s/g, '')}`}>{contact.telephone}</a> · <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        </div>
+        <div>
+          <a href={lien("/mentions-legales/")}>Mentions légales</a><br />
+          <a href={lien("/confidentialite/")}>Politique de confidentialité</a><br />
+          <a href={contact.instagram} rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </footer>
+    <a class="wa" href={`https://wa.me/${contact.whatsapp}`} rel="noopener">WhatsApp</a>
+    <CookieBanner />
+  </body>
+</html>

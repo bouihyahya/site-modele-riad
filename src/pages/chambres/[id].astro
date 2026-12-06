@@ -1,0 +1,22 @@
+---
+import { lien } from '../../lien';
+import Base from '../../layouts/Base.astro';
+import config from '../../../client.config.json';
+
+// Une page par chambre, générée à partir du fichier de configuration.
+export function getStaticPaths() {
+  return config.chambres.map((chambre) => ({ params: { id: chambre.id }, props: { chambre } }));
+}
+const { chambre } = Astro.props;
+const { site, devise } = config;
+---
+<Base titre={chambre.nom} description={`${chambre.nom} au ${site.nom}, ${site.ville} : ${chambre.description} À partir de ${chambre.prixNuit} ${devise} la nuit.`} image={chambre.image}>
+  <section class="wrap">
+    <h1>{chambre.nom}</h1>
+    <img src={lien(chambre.image)} alt={`${chambre.nom}, ${site.nom}`} width="800" height="600" style="border-radius:10px" />
+    <p>{chambre.description}</p>
+    <ul>{chambre.equipements.map((e) => <li>{e}</li>)}</ul>
+    <p><strong>{chambre.prixNuit} {devise}</strong> / nuit · jusqu'à {chambre.personnes} personnes</p>
+    <a class="btn" href={lien(`/reservation/?chambre=${chambre.id}`)}>Réserver cette chambre</a>
+  </section>
+</Base>

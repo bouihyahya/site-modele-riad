@@ -1,0 +1,13 @@
+---
+import { lien } from '../lien';
+import Base from '../layouts/Base.astro';
+import config from '../../client.config.json';
+---
+<Base titre="Galerie photos">
+  <section class="wrap">
+    <h1>Galerie photos</h1>
+    <div class="grille">
+      {config.galerie.map((src, i) => <img src={lien(src)} alt={`${config.site.nom}, photo ${i + 1}`} loading="lazy" width="800" height="600" style="border-radius:10px" />)}
+    </div>
+  </section>
+</Base>

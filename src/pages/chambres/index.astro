@@ -1,0 +1,24 @@
+---
+import { lien } from '../../lien';
+import Base from '../../layouts/Base.astro';
+import config from '../../../client.config.json';
+const { chambres, devise, site } = config;
+---
+<Base titre="Chambres et suites" description={`Les ${chambres.length} chambres du ${site.nom} à ${site.ville} : prix, équipements et réservation.`}>
+  <section class="wrap">
+    <h1>Chambres et suites</h1>
+    <div class="grille">
+      {chambres.map((c) => (
+        <article class="carte">
+          <img src={lien(c.image)} alt={`${c.nom}, ${site.nom}`} loading="lazy" width="800" height="600" />
+          <div class="corps">
+            <h2>{c.nom}</h2>
+            <p>{c.description}</p>
+            <p><strong>{c.prixNuit} {devise}</strong> / nuit · {c.personnes} personnes</p>
+            <a class="btn" href={lien(`/chambres/${c.id}/`)}>Voir la chambre</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

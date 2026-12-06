@@ -1,0 +1,23 @@
+---
+import { lien } from '../lien';
+// Bannière simple : le site ne dépose aucun cookie publicitaire.
+// Si on ajoute Google Analytics plus tard, ne le charger qu'après "Accepter".
+---
+<div id="cookies" hidden style="position:fixed;left:16px;right:16px;bottom:80px;max-width:520px;background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 14px #0003;z-index:20">
+  Ce site utilise uniquement des cookies nécessaires à son fonctionnement et, avec votre accord, des statistiques de visite.
+  <a href={lien("/confidentialite/")}>En savoir plus</a>
+  <div style="margin-top:10px;display:flex;gap:8px">
+    <button class="btn" data-choix="oui">Accepter</button>
+    <button class="btn" style="background:#777" data-choix="non">Refuser</button>
+  </div>
+</div>
+<script>
+  const box = document.getElementById('cookies')!;
+  if (!localStorage.getItem('consentement')) box.hidden = false;
+  box.querySelectorAll('button').forEach((b) =>
+    b.addEventListener('click', () => {
+      localStorage.setItem('consentement', b.dataset.choix!);
+      box.hidden = true;
+    }),
+  );
+</script>

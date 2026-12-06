@@ -1,0 +1,52 @@
+{
+  "_note": "Seul fichier à modifier pour chaque nouveau client. Tout le site se construit à partir de ces données.",
+  "site": {
+    "url": "https://riad-exemple.ma",
+    "langue": "fr",
+    "nom": "Riad Exemple",
+    "slogan": "Une maison d'hôtes au cœur de la médina",
+    "ville": "Marrakech",
+    "description": "Riad traditionnel de 6 chambres au cœur de la médina de Marrakech. Petit-déjeuner, terrasse, piscine et accueil personnalisé."
+  },
+  "couleurs": { "principale": "#9c4a2f", "secondaire": "#e9d8c4", "texte": "#2b2118", "fond": "#fbf7f2" },
+  "contact": {
+    "telephone": "+212 6 00 00 00 00",
+    "whatsapp": "212600000000",
+    "email": "contact@riad-exemple.ma",
+    "adresse": "Derb Exemple, Médina",
+    "codePostal": "40000",
+    "googleMapsUrl": "https://maps.google.com/?q=Marrakech+medina",
+    "instagram": "https://instagram.com/riadexemple"
+  },
+  "accueil": {
+    "image": "/images/hero.svg",
+    "atouts": [
+      { "titre": "Au cœur de la médina", "texte": "À 5 minutes à pied de la place Jemaa el-Fna." },
+      { "titre": "Petit-déjeuner maison", "texte": "Pain, msemen, confitures et jus d'orange frais chaque matin." },
+      { "titre": "Accueil en français, arabe et anglais", "texte": "Nous organisons transferts, excursions et hammam." }
+    ]
+  },
+  "chambres": [
+    { "id": "suite-atlas", "nom": "Suite Atlas", "prixNuit": 900, "personnes": 2, "image": "/images/chambre.svg", "description": "Grande suite avec salon marocain et vue sur le patio.", "equipements": ["Lit double", "Salle de bain privée", "Climatisation", "Wi-Fi"] },
+    { "id": "chambre-safran", "nom": "Chambre Safran", "prixNuit": 650, "personnes": 2, "image": "/images/chambre.svg", "description": "Chambre chaleureuse aux couleurs du safran.", "equipements": ["Lit double", "Douche", "Climatisation", "Wi-Fi"] },
+    { "id": "chambre-familiale", "nom": "Chambre Familiale", "prixNuit": 1100, "personnes": 4, "image": "/images/chambre.svg", "description": "Deux espaces pour les familles, avec accès direct à la terrasse.", "equipements": ["Lit double + 2 lits simples", "Salle de bain privée", "Climatisation", "Wi-Fi"] }
+  ],
+  "galerie": ["/images/chambre.svg", "/images/hero.svg", "/images/chambre.svg", "/images/hero.svg"],
+  "avis": [
+    { "auteur": "Claire, France", "note": 5, "texte": "Un accueil incroyable et un petit-déjeuner délicieux." },
+    { "auteur": "Youssef, Casablanca", "note": 5, "texte": "Calme, propre et très bien placé." }
+  ],
+  "devise": "MAD",
+  "reservation": {
+    "_note": "Si firebase.projectId est vide, le formulaire envoie la demande sur WhatsApp.",
+    "acompte": "Aucun paiement en ligne : le riad confirme par WhatsApp ou email."
+  },
+  "firebase": { "apiKey": "", "authDomain": "", "projectId": "", "appId": "" },
+  "legal": {
+    "raisonSociale": "Riad Exemple SARL",
+    "ice": "000000000000000",
+    "responsable": "Nom du gérant",
+    "hebergeur": "Google Firebase Hosting (Google LLC)",
+    "declarationCNDP": "À compléter : numéro de récépissé CNDP"
+  }
+}
